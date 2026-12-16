@@ -45,6 +45,7 @@ header {
   z-index: 2;
   display: flex;
   align-items: baseline;
+  flex-wrap: wrap;
   gap: 12px;
   padding: 18px 24px 14px;
   background: var(--bg);
@@ -57,7 +58,17 @@ h1 {
   font-weight: 600;
 }
 
+header a {
+  color: var(--fg);
+  text-underline-offset: 3px;
+}
+
+header a:hover {
+  color: var(--accent);
+}
+
 #file {
+  overflow-wrap: anywhere;
   color: var(--muted);
   font: 12px var(--mono);
 }
