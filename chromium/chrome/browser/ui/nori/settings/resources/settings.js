@@ -23,8 +23,6 @@ const status = $('status');
 const rows = new Map();
 let saveTimer = 0;
 let statusTimer = 0;
-// How many times the user has edited the text.
-let edits = 0;
 
 function showStatus(message) {
   status.textContent = message;
@@ -114,23 +112,15 @@ function saveSoon() {
 }
 
 const setValue = latest(async (path, literal) => {
-  // Unsaved typing stays marked as unsaved, so that an older document can't
-  // replace it, but must not be saved over this change.
+  // Unsaved typing is saved with this change, or by itself if this fails.
   if (saveTimer) {
     saveSoon();
   }
-  let before;
-  let edited;
-  do {
-    before = edits;
-    edited = await sendWithPromise('setValue', text.value, path, literal);
-    if (edited === null) {
-      showStatus(`Couldn't set ${path} to ${literal}`);
-      return;
-    }
-    // Text typed during the wait is not in `edited`, so change it again.
-  } while (edits !== before);
-  // `edited` is saved, typing included.
+  const edited = await sendWithPromise('setValue', text.value, path, literal);
+  if (edited === null) {
+    showStatus(`Couldn't set ${path} to ${literal}`);
+    return;
+  }
   clearTimeout(saveTimer);
   saveTimer = 0;
   setText(edited);
@@ -180,7 +170,6 @@ function renderDocument(doc) {
 }
 
 text.addEventListener('input', () => {
-  edits++;
   renderText();
   saveSoon();
 });
