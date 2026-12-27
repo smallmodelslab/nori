@@ -128,6 +128,9 @@ const setValue = latest(async (path, literal) => {
     }
     // Text typed during the wait is not in `edited`, so change it again.
   } while (text.value !== before);
+  // `edited` is saved, typing included.
+  clearTimeout(saveTimer);
+  saveTimer = 0;
   setText(edited);
   renderText();
 });
