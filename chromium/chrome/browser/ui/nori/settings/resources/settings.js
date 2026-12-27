@@ -113,11 +113,13 @@ function saveSoon() {
 
 const setValue = latest(async (path, literal) => {
   // Unsaved typing is saved with this change, or by itself if this fails.
-  if (saveTimer) {
-    saveSoon();
-  }
+  // Until then saveTimer stays set, so an older document can't replace it.
+  clearTimeout(saveTimer);
   const edited = await sendWithPromise('setValue', text.value, path, literal);
   if (edited === null) {
+    if (saveTimer) {
+      saveSoon();
+    }
     showStatus(`Couldn't set ${path} to ${literal}`);
     return;
   }
