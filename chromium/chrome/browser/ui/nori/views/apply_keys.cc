@@ -42,11 +42,8 @@ std::vector<std::string> CurrentShortcuts(
 void ApplyKeys(const std::map<std::string, Shortcut, std::less<>>& keys,
                browser_shortcuts::BrowserShortcutService& service) {
   for (const Command& command : Commands()) {
-    auto key = keys.find(command.name);
-    if (key == keys.end()) {
-      continue;
-    }
-    const std::string wanted = Serialize(key->second.key, key->second.modifiers);
+    const Shortcut& shortcut = keys.at(std::string(command.name));
+    const std::string wanted = Serialize(shortcut.key, shortcut.modifiers);
     if (CurrentShortcuts(service, command.id) ==
         std::vector<std::string>{wanted}) {
       continue;
@@ -60,7 +57,7 @@ void ApplyKeys(const std::map<std::string, Shortcut, std::less<>>& keys,
     service.UnassignAcceleratorFromCommand(command.id, fallback);
     if (service.AssignAcceleratorToCommand(command.id, wanted) !=
         browser_shortcuts::AssignmentResult::kSuccess) {
-      LOG(WARNING) << "nori: cannot use " << FormatShortcut(key->second)
+      LOG(WARNING) << "nori: cannot use " << FormatShortcut(shortcut)
                    << " for " << command.name;
     }
   }

@@ -33,8 +33,6 @@ class Spring {
   // Moves the whole motion, start and target, by `delta`.
   void Shift(double delta) { to_ += delta; }
 
-  double to() const { return to_; }
-
  private:
   // Displacement from the target.
   double OffsetAt(double seconds) const;
@@ -61,7 +59,6 @@ class Motion {
 
   double ValueAt(base::TimeTicks now) const;
   bool IsAnimatingAt(base::TimeTicks now) const;
-  double target() const { return target_; }
 
  private:
   double target_;

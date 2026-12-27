@@ -1,6 +1,6 @@
 --- a/chrome/app/chrome_command_ids.h
 +++ b/chrome/app/chrome_command_ids.h
-@@ -427,6 +427,10 @@
+@@ -429,6 +429,10 @@
  #define IDC_CONTENT_CONTEXT_RELOAD_GLIC  50232
  #define IDC_CONTENT_CONTEXT_ARCHIVE_GLIC 50233
  #define IDC_CONTENT_CONTEXT_GLIC    50234

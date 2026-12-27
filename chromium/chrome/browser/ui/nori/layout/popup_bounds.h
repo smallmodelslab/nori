@@ -15,7 +15,7 @@ inline constexpr int kPopupMargin = 16;
 // How far the popup slides down into place as it appears.
 inline constexpr int kPopupSlide = 12;
 
-// Where the Ctrl+B popup, `height` tall, sits in `area` once `ratio` of its
+// Where the toolbar popup, `height` tall, sits in `area` once `ratio` of its
 // reveal animation has run: centered, sliding down into place. Hidden, it
 // waits just above `area`, where it can still take focus.
 gfx::Rect PopupBounds(const gfx::Rect& area, int height, double ratio);

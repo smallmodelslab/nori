@@ -86,7 +86,7 @@ Layout FocusAndScroll(Layout layout, Direction direction) {
   return ScrollIntoView(Focus(std::move(layout), direction), kWindow);
 }
 
-TEST(NoriLayoutTest, ScrollsOnlyAsFarAsNeededToShowTheFocusedColumn) {
+TEST(NoriLayoutTest, ScrollsToTheFocusedColumn) {
   Layout layout =
       ScrollIntoView(Insert(TwoColumns(), 3, Placement::kRight), kWindow);
   EXPECT_EQ(Scroll(layout), 1000);

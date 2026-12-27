@@ -27,14 +27,6 @@ namespace {
 constexpr int kCornerRadius = 12;
 constexpr int kElevation = 16;
 
-ui::Accelerator Escape() {
-  return ui::Accelerator(ui::VKEY_ESCAPE, ui::EF_NONE);
-}
-
-bool Holds(const views::View& view, const views::View* focused) {
-  return focused && view.Contains(focused);
-}
-
 void FocusPage(BrowserWindowInterface* browser) {
   if (content::WebContents* contents =
           browser->GetTabStripModel()->GetActiveWebContents()) {
@@ -101,7 +93,7 @@ bool Popup::AcceleratorPressed(const ui::Accelerator& accelerator) {
 
 bool Popup::CanHandleAccelerators() const {
   return focus_manager_ &&
-         Holds(*top_container_, focus_manager_->GetFocusedView());
+         top_container_->Contains(focus_manager_->GetFocusedView());
 }
 
 void Popup::OnViewAddedToWidget(views::View* view) {
@@ -117,7 +109,8 @@ void Popup::RegisterEscape() {
   focus_manager_ = top_container_->GetFocusManager();
   if (focus_manager_) {
     focus_manager_->RegisterAccelerator(
-        Escape(), ui::AcceleratorManager::kNormalPriority, this);
+        ui::Accelerator(ui::VKEY_ESCAPE, ui::EF_NONE),
+        ui::AcceleratorManager::kNormalPriority, this);
   }
 }
 
