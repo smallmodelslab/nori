@@ -2,12 +2,12 @@
 +++ b/chrome/app/chrome_command_ids.h
 @@ -130,6 +130,7 @@
  #define IDC_NORI_FOCUS_DOWN             34123
- #define IDC_NORI_TOGGLE_FULL_WIDTH      34124
+ #define IDC_NORI_MAXIMIZE      34124
  #define IDC_NORI_POPUP                  34125
 +#define IDC_NORI_SETTINGS               34126
+ #define IDC_NORI_SPLIT_RIGHT            34127
+ #define IDC_NORI_SPLIT_DOWN             34128
  
- // Tab group Commands
- #define IDC_ADD_NEW_TAB_TO_GROUP      34100
 --- a/chrome/browser/ui/webui/BUILD.gn
 +++ b/chrome/browser/ui/webui/BUILD.gn
 @@ -110,6 +110,10 @@

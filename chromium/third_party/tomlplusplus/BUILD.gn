@@ -12,7 +12,8 @@ config("tomlplusplus_config") {
 }
 
 # Header-only. Include it from as few translation units as possible, and build
-# those with the third-party warning set (see //chrome/browser/ui/nori:config).
+# those with the third-party warning set (see
+# //chrome/browser/ui/nori:config_document).
 source_set("tomlplusplus") {
   public = [ "toml.hpp" ]
   public_configs = [ ":tomlplusplus_config" ]

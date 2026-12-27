@@ -12,6 +12,7 @@
 
 #include "base/functional/bind.h"
 #include "base/i18n/case_conversion.h"
+#include "base/strings/string_split.h"
 #include "base/strings/string_util.h"
 #include "base/strings/utf_string_conversions.h"
 #include "chrome/app/chrome_command_ids.h"
@@ -194,7 +195,6 @@ class CommandPalette : public views::View, public views::TextfieldController {
                   std::set<int>& added) {
     if (command.command_id == IDC_NORI_POPUP ||
         IsObsoleteLayoutCommand(command.command_id) ||
-        !chrome::SupportsCommand(browser_, command.command_id) ||
         !chrome::IsCommandEnabled(browser_, command.command_id) ||
         !added.insert(command.command_id).second)
       return;
@@ -266,16 +266,8 @@ class CommandPalette : public views::View, public views::TextfieldController {
     matches_.clear();
     const std::u16string query = base::i18n::ToLower(input_->GetText());
     // Match words independently, so "split right" and "right split" agree.
-    std::vector<std::u16string> words;
-    size_t start = 0;
-    while (start < query.size()) {
-      const size_t end = query.find(u' ', start);
-      if (end != start)
-        words.push_back(query.substr(start, end - start));
-      if (end == std::u16string::npos)
-        break;
-      start = end + 1;
-    }
+    const std::vector<std::u16string> words = base::SplitString(
+        query, u" ", base::KEEP_WHITESPACE, base::SPLIT_WANT_NONEMPTY);
     for (size_t i = 0; i < entries_.size(); ++i) {
       const auto& entry = entries_[i];
       const auto text = base::i18n::ToLower(entry.name + u" " + entry.keywords);

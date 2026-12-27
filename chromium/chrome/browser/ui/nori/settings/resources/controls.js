@@ -31,7 +31,7 @@ const SLIDER_STEPS = 1000;
 
 // Rounds to `digits` significant digits, without float noise.
 function roundTo(value, digits) {
-  return value === 0 ? 0 : Number(value.toPrecision(digits));
+  return Number(value.toPrecision(digits));
 }
 
 // Maps a slider position in [0, SLIDER_STEPS] to a value and back. Ranges
@@ -203,7 +203,7 @@ const CONTROLS = {
 
 // A row for the key at `node.path`, which calls `onLiteral(path, literal)`
 // when its control changes and `onSelect(line)` when its label is clicked.
-// Call update() with each new version of the node.
+// Call update() with the node to fill the row in, and with each new version.
 export function createRow(node, {onLiteral, onSelect}) {
   const {path, setting} = node;
   const description = element('span');
@@ -236,6 +236,5 @@ export function createRow(node, {onLiteral, onSelect}) {
       control.setLiteral(next.literal);
     }
   };
-  update(node);
   return {element: row, update};
 }

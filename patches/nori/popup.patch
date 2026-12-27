@@ -5,7 +5,7 @@
                                  kVerticalTabStripDefaultUncollapsedWidth);
  
 +  // Nori: the vertical layout leaves only the toolbar in the top container,
-+  // which becomes the Ctrl+B popup. Its tab strip is never revealed.
++  // which becomes the toolbar popup. Its tab strip is never revealed.
    registry->RegisterIntegerPref(prefs::kHeliumLayout,
 -                                std::to_underlying(HeliumLayoutType::kClassic));
 +                                std::to_underlying(HeliumLayoutType::kVertical));
@@ -40,7 +40,7 @@
      return;
    }
  
-+  // Nori's top chrome is the Ctrl+B popup, which follows focus rather than
++  // Nori's top chrome is the toolbar popup, which follows focus rather than
 +  // the cursor.
 +  if (nori_) {
 +    zen_cursor_exit_timer_.Stop();
@@ -74,7 +74,7 @@
    if (vertical_tab_strip_region_view_) {
      vertical_tab_strip_region_view_->UpdateInteriorMargin();
    }
-@@ -3022,11 +3045,10 @@
+@@ -3029,11 +3052,10 @@
      return;
    }
  
@@ -89,7 +89,7 @@
    }
  
    LocationBar* location_bar = GetLocationBar();
-@@ -6873,6 +6895,9 @@
+@@ -6880,6 +6902,9 @@
      if (top_chrome_animation && multi_contents_view_) {
        multi_contents_view_->MaybeUpdateBorderForZenReveal();
      }
@@ -154,7 +154,7 @@
                                      BrowserLayoutParams& params,
                                      float top_chrome_ratio) const;
  
-+  // Nori shows revealed top chrome as the Ctrl+B popup, floating over the
++  // Nori shows revealed top chrome as the toolbar popup, floating over the
 +  // middle of `area` rather than pushing the page down. Only the toolbar is
 +  // shown in it.
 +  void FloatTopContainerForNori(ProposedLayout& top_container_layout,

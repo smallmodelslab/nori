@@ -12,21 +12,13 @@ namespace nori {
 
 namespace {
 
-Pane* FindPane(Pane& pane, TabId tab) {
+// `P` is Pane or const Pane.
+template <typename P>
+P* FindPane(P& pane, TabId tab) {
   if (pane.children.empty())
     return pane.tab == tab ? &pane : nullptr;
-  for (Pane& child : pane.children) {
-    if (Pane* found = FindPane(child, tab))
-      return found;
-  }
-  return nullptr;
-}
-
-const Pane* FindPane(const Pane& pane, TabId tab) {
-  if (pane.children.empty())
-    return pane.tab == tab ? &pane : nullptr;
-  for (const Pane& child : pane.children) {
-    if (const Pane* found = FindPane(child, tab))
+  for (P& child : pane.children) {
+    if (P* found = FindPane(child, tab))
       return found;
   }
   return nullptr;
@@ -115,8 +107,6 @@ Layout Normalize(Layout layout) {
     }
     if (!kept.columns.empty()) {
       kept.focused = std::min(kept.focused, kept.columns.size() - 1);
-    } else {
-      kept.focused = 0;
     }
 
     if (IsEmpty(kept) && w != layout.focused) {
@@ -140,30 +130,6 @@ Layout Normalize(Layout layout) {
 
 Column& FocusedColumn(Workspace& workspace) {
   return workspace.columns[workspace.focused];
-}
-
-// Moves `scroll` as little as possible to show the focused column, without
-// scrolling past the last column.
-int ScrollToShow(const Workspace& workspace,
-                 const Geometry& geometry,
-                 int scroll) {
-  int left = 0;
-  int right = 0;
-  int total = 0;
-  for (size_t c = 0; c < workspace.columns.size(); ++c) {
-    const int width = geometry.width;
-    if (c == workspace.focused) {
-      left = total;
-      right = total + width;
-    }
-    total += width + (c + 1 < workspace.columns.size() ? geometry.gap : 0);
-  }
-  if (right - left >= geometry.width || left < scroll) {
-    scroll = left;
-  } else if (right > scroll + geometry.width) {
-    scroll = right - geometry.width;
-  }
-  return std::clamp(scroll, 0, std::max(0, total - geometry.width));
 }
 
 }  // namespace
@@ -329,7 +295,8 @@ Layout ToggleMaximize(Layout layout) {
 
 Layout ScrollIntoView(Layout layout, const Geometry& geometry) {
   for (Workspace& workspace : layout.workspaces) {
-    workspace.scroll = ScrollToShow(workspace, geometry, workspace.scroll);
+    workspace.scroll =
+        static_cast<int>(workspace.focused) * (geometry.width + geometry.gap);
   }
   return layout;
 }

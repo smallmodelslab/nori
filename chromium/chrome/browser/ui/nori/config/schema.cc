@@ -71,6 +71,33 @@ Setting NumberSetting(std::string path,
   return setting;
 }
 
+// The settings of the spring at `kAxis`, which moves the view between
+// `targets`.
+template <SpringParams Config::* kAxis>
+void AddSpringSettings(std::vector<Setting>& settings,
+                       std::string_view axis,
+                       std::string_view targets) {
+  const std::string prefix = base::StrCat({"animation.", axis, "."});
+  settings.push_back(NumberSetting(
+      prefix + "stiffness", SettingType::kNumber, "800", 1, 10000,
+      base::StrCat({"Spring stiffness when moving between ", targets, "."}),
+      [](Config& config, const Setting&, const SettingValue& value) {
+        (config.*kAxis).stiffness = Number(value);
+      }));
+  settings.push_back(NumberSetting(
+      prefix + "damping_ratio", SettingType::kNumber, "1.0", 0.1, 10,
+      "1.0 settles without overshooting; lower values bounce.",
+      [](Config& config, const Setting&, const SettingValue& value) {
+        (config.*kAxis).damping_ratio = Number(value);
+      }));
+  settings.push_back(NumberSetting(
+      prefix + "epsilon", SettingType::kNumber, "0.25", 0.001, 10,
+      "How close to its target, in pixels, the view counts as settled.",
+      [](Config& config, const Setting&, const SettingValue& value) {
+        (config.*kAxis).epsilon = Number(value);
+      }));
+}
+
 Setting ChoiceSetting(std::string path,
                       std::string default_literal,
                       std::vector<std::string_view> options,
@@ -96,42 +123,8 @@ std::vector<Setting> BuildSettings() {
         config.gap = static_cast<int>(std::get<int64_t>(value));
       }));
 
-  settings.push_back(NumberSetting(
-      "animation.horizontal.stiffness", SettingType::kNumber, "800", 1, 10000,
-      "Spring stiffness when moving between columns.",
-      [](Config& config, const Setting&, const SettingValue& value) {
-        config.horizontal.stiffness = Number(value);
-      }));
-  settings.push_back(NumberSetting(
-      "animation.horizontal.damping_ratio", SettingType::kNumber, "1.0", 0.1,
-      10, "1.0 settles without overshooting; lower values bounce.",
-      [](Config& config, const Setting&, const SettingValue& value) {
-        config.horizontal.damping_ratio = Number(value);
-      }));
-  settings.push_back(NumberSetting(
-      "animation.horizontal.epsilon", SettingType::kNumber, "0.25", 0.001, 10,
-      "How close to its target, in pixels, the view counts as settled.",
-      [](Config& config, const Setting&, const SettingValue& value) {
-        config.horizontal.epsilon = Number(value);
-      }));
-  settings.push_back(NumberSetting(
-      "animation.vertical.stiffness", SettingType::kNumber, "800", 1, 10000,
-      "Spring stiffness when moving between workspaces.",
-      [](Config& config, const Setting&, const SettingValue& value) {
-        config.vertical.stiffness = Number(value);
-      }));
-  settings.push_back(NumberSetting(
-      "animation.vertical.damping_ratio", SettingType::kNumber, "1.0", 0.1, 10,
-      "1.0 settles without overshooting; lower values bounce.",
-      [](Config& config, const Setting&, const SettingValue& value) {
-        config.vertical.damping_ratio = Number(value);
-      }));
-  settings.push_back(NumberSetting(
-      "animation.vertical.epsilon", SettingType::kNumber, "0.25", 0.001, 10,
-      "How close to its target, in pixels, the view counts as settled.",
-      [](Config& config, const Setting&, const SettingValue& value) {
-        config.vertical.epsilon = Number(value);
-      }));
+  AddSpringSettings<&Config::horizontal>(settings, "horizontal", "columns");
+  AddSpringSettings<&Config::vertical>(settings, "vertical", "workspaces");
 
   settings.push_back(ChoiceSetting(
       "new_tab.link_placement", Quoted("right"), {"above", "below", "right"},

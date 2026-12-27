@@ -1,6 +1,6 @@
 --- a/chrome/app/chrome_command_ids.h
 +++ b/chrome/app/chrome_command_ids.h
-@@ -123,6 +123,14 @@
+@@ -123,6 +123,16 @@
  #define IDC_CTRL_S_SHORTCUT             34090
  #define IDC_TOGGLE_ZEN_MODE_TOP_CHROME_PIN 34091
  
@@ -9,8 +9,10 @@
 +#define IDC_NORI_FOCUS_RIGHT            34121
 +#define IDC_NORI_FOCUS_UP               34122
 +#define IDC_NORI_FOCUS_DOWN             34123
-+#define IDC_NORI_TOGGLE_FULL_WIDTH      34124
++#define IDC_NORI_MAXIMIZE      34124
 +#define IDC_NORI_POPUP                  34125
++#define IDC_NORI_SPLIT_RIGHT            34127
++#define IDC_NORI_SPLIT_DOWN             34128
 +
  // Tab group Commands
  #define IDC_ADD_NEW_TAB_TO_GROUP      34100
@@ -63,18 +65,31 @@
  #include "chrome/browser/ui/tabs/features.h"
  #include "chrome/browser/ui/ui_features.h"
  #include "components/lens/buildflags.h"
-@@ -356,6 +357,10 @@
+@@ -356,6 +357,23 @@
                           std::begin(kTabGroupAcceleratorMap),
                           std::end(kTabGroupAcceleratorMap));
  #endif  // !BUILDFLAG(IS_MAC) && !BUILDFLAG(IS_CHROMEOS)
 +
++    const auto bind_nori = [&](ui::KeyboardCode key, int modifiers, int id) {
++      std::erase_if(*accelerators, [&](const AcceleratorMapping& mapping) {
++        return mapping.keycode == key && mapping.modifiers == modifiers;
++      });
++      accelerators->push_back({key, modifiers, id});
++    };
 +    for (const nori::Command& command : nori::Commands()) {
-+      accelerators->push_back({command.key, command.modifiers, command.id});
++      bind_nori(command.key, command.modifiers, command.id);
 +    }
++    bind_nori(ui::VKEY_W, ui::EF_CONTROL_DOWN, IDC_CLOSE_TAB);
++#if BUILDFLAG(IS_MAC)
++    bind_nori(ui::VKEY_B, ui::EF_COMMAND_DOWN, IDC_NORI_POPUP);
++    bind_nori(ui::VKEY_S, ui::EF_COMMAND_DOWN, IDC_SAVE_PAGE);
++#else
++    bind_nori(ui::VKEY_S, ui::EF_CONTROL_DOWN, IDC_SAVE_PAGE);
++#endif
    }
  
    return *accelerators;
-@@ -392,6 +397,9 @@
+@@ -392,6 +410,9 @@
  }
  
  bool IsCommandRepeatable(int command_id) {
@@ -99,7 +114,7 @@
      return false;
    }
  
-+  if (nori::FindCommand(command_id)) {
++  if (nori::FindCommand(command_id) || command_id == IDC_CLOSE_TAB) {
 +    return true;
 +  }
 +

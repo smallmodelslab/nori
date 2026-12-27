@@ -38,8 +38,6 @@ struct Column {
   std::optional<Pane> root;
   TabId focused = 0;
   bool maximized = false;
-
-  bool operator==(const Column&) const = default;
 };
 
 struct Workspace {
@@ -49,8 +47,6 @@ struct Workspace {
   size_t focused = 0;
   // How far the strip of columns is scrolled, in pixels.
   int scroll = 0;
-
-  bool operator==(const Workspace&) const = default;
 };
 
 // Workspaces run top to bottom. The last one is always empty, so there is
@@ -59,15 +55,11 @@ struct Workspace {
 struct Layout {
   std::vector<Workspace> workspaces = {Workspace()};
   size_t focused = 0;
-
-  bool operator==(const Layout&) const = default;
 };
 
 struct Location {
   size_t workspace = 0;
   size_t column = 0;
-
-  bool operator==(const Location&) const = default;
 };
 
 std::optional<Location> Find(const Layout& layout, TabId tab);
@@ -93,11 +85,9 @@ struct Geometry {
   int width = 0;
   int height = 0;
   int gap = 0;
-
-  bool operator==(const Geometry&) const = default;
 };
 
-// Scrolls each workspace only as far as needed to show its focused column.
+// Scrolls each workspace to its focused column.
 Layout ScrollIntoView(Layout layout, const Geometry& geometry);
 
 // The vertical scroll that shows the focused workspace.
