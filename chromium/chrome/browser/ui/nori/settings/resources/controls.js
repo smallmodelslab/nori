@@ -74,7 +74,8 @@ function rangeControl(setting, onLiteral) {
     element: element('div', {className: 'control'}, input, output),
     input,
     setLiteral(literal) {
-      const value = Number(literal);
+      // TOML allows underscores between digits.
+      const value = Number(literal.replaceAll('_', ''));
       if (Number.isFinite(value)) {
         input.value = scale.toPosition(value);
       }

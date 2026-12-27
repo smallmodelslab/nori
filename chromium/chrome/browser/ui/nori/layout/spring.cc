@@ -33,9 +33,13 @@ double Spring::OffsetAt(double t) const {
     return envelope * (x0_ * std::cos(omega1 * t) +
                        (beta_ * x0_ + v0_) / omega1 * std::sin(omega1 * t));
   }
+  // Two decaying exponentials, rather than the envelope times cosh and sinh,
+  // which overflow while a slow spring is still moving.
   const double omega2 = std::sqrt(beta_ * beta_ - omega0_ * omega0_);
-  return envelope * (x0_ * std::cosh(omega2 * t) +
-                     (beta_ * x0_ + v0_) / omega2 * std::sinh(omega2 * t));
+  const double c = (beta_ * x0_ + v0_) / omega2;
+  return ((x0_ + c) * std::exp((omega2 - beta_) * t) +
+          (x0_ - c) * std::exp(-(omega2 + beta_) * t)) /
+         2;
 }
 
 double Spring::ValueAt(base::TimeDelta elapsed) const {

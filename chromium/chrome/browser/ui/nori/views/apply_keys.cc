@@ -41,6 +41,8 @@ std::vector<std::string> CurrentShortcuts(
 
 void ApplyKeys(const std::map<std::string, Shortcut, std::less<>>& keys,
                browser_shortcuts::BrowserShortcutService& service) {
+  // Resetting a command takes its default back from any command that was given
+  // it, so every reset comes before the shortcuts are assigned.
   for (const Command& command : Commands()) {
     const Shortcut& shortcut = keys.at(std::string(command.name));
     const std::string wanted = Serialize(shortcut.key, shortcut.modifiers);
@@ -51,11 +53,15 @@ void ApplyKeys(const std::map<std::string, Shortcut, std::less<>>& keys,
 
     service.ResetAcceleratorsForCommand(command.id);
     const std::string fallback = Serialize(command.key, command.modifiers);
-    if (wanted == fallback) {
-      continue;
+    if (wanted != fallback) {
+      service.UnassignAcceleratorFromCommand(command.id, fallback);
     }
-    service.UnassignAcceleratorFromCommand(command.id, fallback);
-    if (service.AssignAcceleratorToCommand(command.id, wanted) !=
+  }
+
+  for (const Command& command : Commands()) {
+    const Shortcut& shortcut = keys.at(std::string(command.name));
+    if (service.AssignAcceleratorToCommand(
+            command.id, Serialize(shortcut.key, shortcut.modifiers)) !=
         browser_shortcuts::AssignmentResult::kSuccess) {
       LOG(WARNING) << "nori: cannot use " << FormatShortcut(shortcut)
                    << " for " << command.name;
