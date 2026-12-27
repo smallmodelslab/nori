@@ -168,7 +168,8 @@ std::optional<std::string> Validate(const Setting& setting,
       const double number = setting.type == SettingType::kNumber
                                 ? Number(value)
                                 : static_cast<double>(std::get<int64_t>(value));
-      if (number < setting.min || number > setting.max) {
+      // Written so that NaN, which TOML allows, fails too.
+      if (!(number >= setting.min && number <= setting.max)) {
         return base::StrCat({"must be between ",
                              base::NumberToString(setting.min), " and ",
                              base::NumberToString(setting.max)});

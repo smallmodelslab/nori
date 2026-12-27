@@ -69,10 +69,12 @@ TEST(NoriConfigTest, InvalidValuesAreReportedAndKeepTheirDefault) {
       "removed_column_width = \"wide\"\n"
       "[new_tab]\n"
       "link_placement = \"left\"\n"
-      "colour = 3\n");
+      "colour = 3\n"
+      "[animation.horizontal]\n"
+      "stiffness = nan\n");
 
   EXPECT_EQ(document.config, DefaultConfig());
-  ASSERT_EQ(document.nodes.size(), 4u);
+  ASSERT_EQ(document.nodes.size(), 5u);
   for (const Node& node : document.nodes) {
     EXPECT_TRUE(node.error) << node.path;
   }

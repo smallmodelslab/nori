@@ -102,14 +102,32 @@ function latest(task) {
   };
 }
 
-const setValue = latest(async (path, literal) => {
+// Saves the text once typing pauses.
+function saveSoon() {
   clearTimeout(saveTimer);
-  saveTimer = 0;
-  const edited = await sendWithPromise('setValue', text.value, path, literal);
-  if (edited === null) {
-    showStatus(`Couldn't set ${path} to ${literal}`);
-    return;
+  saveTimer = setTimeout(() => {
+    saveTimer = 0;
+    chrome.send('setText', [text.value]);
+  }, SAVE_DELAY_MS);
+}
+
+const setValue = latest(async (path, literal) => {
+  // Unsaved typing stays marked as unsaved, so that an older document can't
+  // replace it, but must not be saved over this change.
+  if (saveTimer) {
+    saveSoon();
   }
+  let before;
+  let edited;
+  do {
+    before = text.value;
+    edited = await sendWithPromise('setValue', before, path, literal);
+    if (edited === null) {
+      showStatus(`Couldn't set ${path} to ${literal}`);
+      return;
+    }
+    // Text typed during the wait is not in `edited`, so change it again.
+  } while (text.value !== before);
   setText(edited);
   renderText();
 });
@@ -158,11 +176,7 @@ function renderDocument(doc) {
 
 text.addEventListener('input', () => {
   renderText();
-  clearTimeout(saveTimer);
-  saveTimer = setTimeout(() => {
-    saveTimer = 0;
-    chrome.send('setText', [text.value]);
-  }, SAVE_DELAY_MS);
+  saveSoon();
 });
 
 // Keeps Tab in the editor, as two spaces.

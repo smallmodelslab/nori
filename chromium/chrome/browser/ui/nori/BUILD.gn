@@ -233,6 +233,7 @@ source_set("unit_tests") {
     "config/shortcut_unittest.cc",
     "layout/layout_unittest.cc",
     "layout/popup_bounds_unittest.cc",
+    "layout/spring_unittest.cc",
     "settings/document_value_unittest.cc",
   ]
   deps = [
