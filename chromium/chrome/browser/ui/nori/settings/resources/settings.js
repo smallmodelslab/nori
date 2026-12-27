@@ -23,6 +23,8 @@ const status = $('status');
 const rows = new Map();
 let saveTimer = 0;
 let statusTimer = 0;
+// How many times the user has edited the text.
+let edits = 0;
 
 function showStatus(message) {
   status.textContent = message;
@@ -120,14 +122,14 @@ const setValue = latest(async (path, literal) => {
   let before;
   let edited;
   do {
-    before = text.value;
-    edited = await sendWithPromise('setValue', before, path, literal);
+    before = edits;
+    edited = await sendWithPromise('setValue', text.value, path, literal);
     if (edited === null) {
       showStatus(`Couldn't set ${path} to ${literal}`);
       return;
     }
     // Text typed during the wait is not in `edited`, so change it again.
-  } while (text.value !== before);
+  } while (edits !== before);
   // `edited` is saved, typing included.
   clearTimeout(saveTimer);
   saveTimer = 0;
@@ -178,6 +180,7 @@ function renderDocument(doc) {
 }
 
 text.addEventListener('input', () => {
+  edits++;
   renderText();
   saveSoon();
 });
